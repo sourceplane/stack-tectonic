@@ -157,7 +157,7 @@ spec:
         {{- if .parameters.deployTokenEnv }}
         # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
         token_var="{{ .parameters.deployTokenEnv }}"
-        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in the component secretEnv}"
         {{- end }}
         {{ .parameters.preDeployCommand }}
       onFailure: stop
@@ -170,7 +170,7 @@ spec:
         {{- if .parameters.deployTokenEnv }}
         # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
         token_var="{{ .parameters.deployTokenEnv }}"
-        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in the component secretEnv}"
         {{- end }}
         {{ .parameters.migrationCommand }}
       onFailure: stop
@@ -183,7 +183,7 @@ spec:
         {{- if .parameters.deployTokenEnv }}
         # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
         token_var="{{ .parameters.deployTokenEnv }}"
-        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in the component secretEnv}"
         {{- end }}
         : "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}"
         : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}"
@@ -225,7 +225,7 @@ spec:
         {{- if .parameters.deployTokenEnv }}
         # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
         token_var="{{ .parameters.deployTokenEnv }}"
-        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in the component secretEnv}"
         {{- end }}
         {{- if .parameters.runtimeSecrets }}
         # Runtime worker secrets from orun (wire-now-seed-later): the component
