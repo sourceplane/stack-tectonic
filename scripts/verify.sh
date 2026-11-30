@@ -210,6 +210,8 @@ for worker in opted-in default; do
     echo "    appDir: ."
     echo "    turboFilter: $worker"
     echo "    wranglerConfig: wrangler.jsonc"
+    echo "    preDeployCommand: \"echo 'No pre-deploy step configured.'\""
+    echo "    migrationCommand: \"echo 'No migrations configured.'\""
     [ "$worker" = opted-in ] && echo "    skipResourceProvisioning: true" && echo "    deployTokenEnv: CF_CONTAINERS_TOKEN"
   } > "$workers/apps/$worker/component.yaml"
 done
@@ -254,6 +256,19 @@ for step in pre-deploy migrate deploy secrets-live; do
   esac
 done
 echo "verify: cloudflare-worker-turbo uses a component's own deploy token only when it names one"
+
+# Every Cloudflare step must also parse as bash, opted in or not: a quote inside ${...:?...}
+# renders fine and only fails on the runner (0.24.0's pre-deploy did).
+for worker in opted-in default; do
+  for step in pre-deploy migrate deploy secrets-live; do
+    if ! step_run "$worker" "$step" | bash -n 2>/dev/null; then
+      echo "verify: cloudflare-worker-turbo $step ($worker) does not parse as bash" >&2
+      step_run "$worker" "$step" | bash -n >&2 || true
+      exit 1
+    fi
+  done
+done
+echo "verify: cloudflare-worker-turbo's Cloudflare steps parse as bash"
 
 # db-migrate builds the package a component's buildFilter names, and @saas/db
 # when it names none, byte for byte the 0.21.0 command. orun does not copy
