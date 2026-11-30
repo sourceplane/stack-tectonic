@@ -153,14 +153,26 @@ spec:
       name: pre-deploy
       capability: cloudflare-worker-turbo.pre-deploy
       shell: bash
-      run: "{{ .parameters.preDeployCommand }}"
+      run: |
+        {{- if .parameters.deployTokenEnv }}
+        # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
+        token_var="{{ .parameters.deployTokenEnv }}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        {{- end }}
+        {{ .parameters.preDeployCommand }}
       onFailure: stop
 
     - id: migrate
       name: migrate
       capability: cloudflare-worker-turbo.migrate
       shell: bash
-      run: "{{ .parameters.migrationCommand }}"
+      run: |
+        {{- if .parameters.deployTokenEnv }}
+        # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
+        token_var="{{ .parameters.deployTokenEnv }}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        {{- end }}
+        {{ .parameters.migrationCommand }}
       onFailure: stop
 
     - id: deploy
@@ -168,6 +180,11 @@ spec:
       capability: cloudflare-worker-turbo.deploy
       shell: bash
       run: |
+        {{- if .parameters.deployTokenEnv }}
+        # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
+        token_var="{{ .parameters.deployTokenEnv }}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        {{- end }}
         : "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}"
         : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}"
         # A first deploy of a brand-new worker can lose a race inside
@@ -205,6 +222,11 @@ spec:
       capability: cloudflare-worker-turbo.secrets-live
       shell: bash
       run: |
+        {{- if .parameters.deployTokenEnv }}
+        # deployTokenEnv: this component's own Cloudflare token for this step (from its secretEnv).
+        token_var="{{ .parameters.deployTokenEnv }}"
+        export CLOUDFLARE_API_TOKEN="${!token_var:?$token_var is empty: declare it in this component's secretEnv}"
+        {{- end }}
         {{- if .parameters.runtimeSecrets }}
         # Runtime worker secrets from orun (wire-now-seed-later): the component
         # declares its runtime keys in optionalSecretEnv — resolved best-effort

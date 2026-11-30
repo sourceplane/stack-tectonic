@@ -29,6 +29,13 @@ be hydrated from an escrow after deploy.
   `wiringEnvs` (default `stage,prod`), `wiringFixture` (default
   `wiring.fixture.json`), `runtimeSecrets` (default
   `us-east-1`), `orgName`, `owner`, `repo`
+- **Optional deploy parameter:** `deployTokenEnv` (default empty). The name
+  of an env var from the component's own `secretEnv` (for example
+  `CLOUDFLARE_DEPLOY_TOKEN: "secret://<ws>/<project>/CLOUDFLARE_CONTAINERS_TOKEN"`).
+  Its pre-deploy, migrate, deploy and secrets-live steps then use that token
+  instead of the profile's `CLOUDFLARE_API_TOKEN`, so one component (a Worker
+  with a Container, say) can hold a wider token while every other keeps the
+  workspace's. Empty keeps the profile's token in every step.
 - **Optional deploy parameter:** `skipResourceProvisioning` (default `false`).
   When `true`, the deploy step passes `--x-provision=false`, so wrangler does
   not provision resources or check them over the API. Without it, every R2

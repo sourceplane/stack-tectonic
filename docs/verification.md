@@ -85,7 +85,14 @@ must pass `--x-provision=false` to `wrangler deploy`, the second's must not, and
 same `wrangler deploy --config ... --env ...` command. A consumer that has not opted in therefore
 deploys exactly as before.
 
-### 8. Render `db-migrate`'s build step with and without `buildFilter`
+### 8. Render `cloudflare-worker-turbo`'s Cloudflare steps with and without `deployTokenEnv`
+
+The same two fixture workers: the opted-in one also sets `deployTokenEnv: CF_CONTAINERS_TOKEN`.
+Its pre-deploy, migrate, deploy and secrets-live steps must each export `CLOUDFLARE_API_TOKEN` from
+that variable (failing loudly when it is empty); none of the default worker's steps may mention a
+token switch, so a consumer that has not opted in deploys with the profile's token as before.
+
+### 9. Render `db-migrate`'s build step with and without `buildFilter`
 
 The script plans two migration components through the packed artifact, on stage and prod: the
 composition's own smoke fixture, which sets `buildFilter: "@example/db"`, and one that leaves it out.

@@ -210,7 +210,7 @@ for worker in opted-in default; do
     echo "    appDir: ."
     echo "    turboFilter: $worker"
     echo "    wranglerConfig: wrangler.jsonc"
-    [ "$worker" = opted-in ] && echo "    skipResourceProvisioning: true"
+    [ "$worker" = opted-in ] && echo "    skipResourceProvisioning: true" && echo "    deployTokenEnv: CF_CONTAINERS_TOKEN"
   } > "$workers/apps/$worker/component.yaml"
 done
 (cd "$workers" && orun plan --no-catalog-refresh --format json --output plan.json >/dev/null)
@@ -235,6 +235,25 @@ for run in "$opted_in" "$default_run"; do
   esac
 done
 echo "verify: cloudflare-worker-turbo passes --x-provision=false only when a component opts in"
+
+# deployTokenEnv: an opted-in component's pre-deploy, migrate, deploy and
+# secrets-live steps use the token its own secretEnv names; a component that
+# leaves it out keeps the profile's CLOUDFLARE_API_TOKEN in every step.
+step_run() { # <component> <step>
+  jq -r --arg j "$1" --arg s "$2" \
+    '.jobs[] | select(.id | startswith($j + ".")) | .steps[] | select(.id == $s) | .run' \
+    "$workers/plan.json"
+}
+for step in pre-deploy migrate deploy secrets-live; do
+  case "$(step_run opted-in "$step")" in
+    *'token_var="CF_CONTAINERS_TOKEN"'*'export CLOUDFLARE_API_TOKEN="${!token_var:?'*) ;;
+    *) echo "verify: cloudflare-worker-turbo $step ignores deployTokenEnv" >&2; exit 1 ;;
+  esac
+  case "$(step_run default "$step")" in
+    *token_var*) echo "verify: cloudflare-worker-turbo $step switches tokens without being asked to" >&2; exit 1 ;;
+  esac
+done
+echo "verify: cloudflare-worker-turbo uses a component's own deploy token only when it names one"
 
 # db-migrate builds the package a component's buildFilter names, and @saas/db
 # when it names none, byte for byte the 0.21.0 command. orun does not copy
