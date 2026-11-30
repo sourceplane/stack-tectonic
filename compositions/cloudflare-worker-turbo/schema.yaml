@@ -70,6 +70,11 @@ spec:
             type: boolean
             default: false
             description: Pass --x-provision=false to wrangler deploy. Wrangler then skips its own resource provisioning, which reads every R2 bucket binding over the API and so needs R2 permission on the deploy token. Set it when Terraform components own every resource the bindings name.
+          deployTokenEnv:
+            type: string
+            default: ""
+            pattern: "^([A-Z_][A-Z0-9_]*)?$"
+            description: The name of an env var, from this component's own secretEnv, holding the Cloudflare API token its pre-deploy, migrate, deploy and secrets-live steps use instead of the profile's CLOUDFLARE_API_TOKEN. Lets one component deploy with a wider token (for example Containers) while every other keeps the workspace's. Empty = the profile's token, as before.
           runtimeSecrets:
             type: string
             default: ""
